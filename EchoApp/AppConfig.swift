@@ -10,24 +10,29 @@ enum AppConfig {
         let icon: String   // SF Symbol name
     }
 
-    /// The four main modules shown in the bottom tab bar (a fifth "More" tab is added automatically).
+    /// The five modules pinned to the floating dock (a sixth "All" button opens the launcher).
     static let tabs: [Section] = [
-        Section(title: "Home",    path: "/intranet", icon: "house"),
-        Section(title: "My Work", path: "/my-work",  icon: "checklist"),
-        Section(title: "CRM",     path: "/crm",      icon: "person.2"),
-        Section(title: "HR",      path: "/hr",       icon: "person.text.rectangle"),
+        Section(title: "Home",      path: "/intranet",  icon: "house"),
+        Section(title: "My Work",   path: "/my-work",   icon: "checklist"),
+        Section(title: "CRM",       path: "/crm",       icon: "person.2"),
+        Section(title: "Databases", path: "/databases", icon: "tablecells"),
+        Section(title: "HR",        path: "/hr",        icon: "person.text.rectangle"),
     ]
 
-    /// Every other ECHO module, listed in the "More" tab.
-    static let more: [Section] = [
-        Section(title: "Databases",        path: "/databases",            icon: "tablecells"),
-        Section(title: "Member Directory", path: "/directory",            icon: "person.crop.rectangle"),
-        Section(title: "E-Sign",           path: "/sign",                 icon: "signature"),
-        Section(title: "My Performance",   path: "/intranet/performance", icon: "chart.bar"),
-        Section(title: "Docs",             path: "/intranet/docs",        icon: "doc.text"),
-        Section(title: "Helpdesk",         path: "/intranet/helpdesk",    icon: "lifepreserver"),
-        Section(title: "Events",           path: "/intranet/events",      icon: "calendar"),
-        Section(title: "Org Chart",        path: "/intranet/org",         icon: "person.3"),
+    /// Workspace modules not pinned to the dock (shown in the launcher with the pinned ones).
+    static let workspaceExtras: [Section] = [
+        Section(title: "Directory", path: "/directory", icon: "person.crop.rectangle.stack"),
+        Section(title: "E-Sign",    path: "/sign",      icon: "signature"),
+    ]
+
+    /// The Intranet's own sections.
+    static let intranet: [Section] = [
+        Section(title: "Feed",        path: "/intranet",             icon: "text.bubble"),
+        Section(title: "Performance", path: "/intranet/performance", icon: "chart.bar"),
+        Section(title: "Docs",        path: "/intranet/docs",        icon: "doc.text"),
+        Section(title: "Helpdesk",    path: "/intranet/helpdesk",    icon: "lifepreserver"),
+        Section(title: "Events",      path: "/intranet/events",      icon: "calendar"),
+        Section(title: "Org Chart",   path: "/intranet/org",         icon: "person.3"),
     ]
 
     /// Appended to the WebKit user agent so the site (and Google sign-in) sees a normal Mobile Safari browser.

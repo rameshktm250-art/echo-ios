@@ -42,6 +42,7 @@ final class AppLock {
         cover.onUnlock = { [weak self] in self?.authenticate() }
         window.addSubview(cover)
         overlay = cover
+        cover.animateIn()
     }
 
     func bringToFront() {
@@ -74,8 +75,10 @@ final class AppLock {
     private func unlock() {
         guard let cover = overlay else { return }
         overlay = nil
-        UIView.animate(withDuration: 0.2, animations: { cover.alpha = 0 }) { _ in
-            cover.removeFromSuperview()
-        }
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Motion.spring(0.4, damping: 1, {
+            cover.alpha = 0
+            cover.transform = Motion.reduced ? .identity : CGAffineTransform(scaleX: 1.08, y: 1.08)
+        }, completion: { _ in cover.removeFromSuperview() })
     }
 }

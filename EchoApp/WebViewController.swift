@@ -27,11 +27,73 @@ enum WebKitShared {
             injectionTime: .atDocumentStart,
             forMainFrameOnly: true)
         config.userContentController.addUserScript(marker)
+        config.userContentController.addUserScript(WKUserScript(source: dockScript, injectionTime: .atDocumentStart,
+                                                                forMainFrameOnly: true))
         return config
     }
 }
 
+extension WebKitShared {
+    /// Runs inside every ECHO page:
+    /// • reports scrolling (the page itself or any inner panel) so the dock can shrink / grow;
+    /// • leaves room at the bottom of the page and of bottom-touching panels so the floating dock never covers content.
+    static let dockScript = """
+    (function(){
+      var pending = 0, lastY = 0, raf = 0;
+      document.addEventListener('scroll', function(e){
+        var t = (e.target === document) ? document.scrollingElement : e.target;
+        if (!t || t.scrollTop === undefined) return;
+        var y = t.scrollTop, prev = t.__echoY || 0; t.__echoY = y;
+        pending += (y - prev); lastY = y;
+        if (!raf) raf = requestAnimationFrame(function(){
+          raf = 0;
+          if (Math.abs(pending) >= 2 && window.webkit && webkit.messageHandlers.echoScroll)
+            webkit.messageHandlers.echoScroll.postMessage({dy: pending, y: lastY});
+          pending = 0;
+        });
+      }, {capture: true, passive: true});
+
+      window.__echoPad = 0;
+      var busy = false;
+      function pad(){
+        busy = false;
+        var p = window.__echoPad; if (!p || !document.body) return;
+        document.documentElement.style.setProperty('--echo-dock-space', p + 'px');
+        document.body.style.setProperty('padding-bottom', p + 'px', 'important');
+        var h = window.innerHeight, all = document.body.querySelectorAll('*');
+        for (var i = 0; i < all.length && i < 4000; i++) {
+          var el = all[i]; if (el.__echoPadded) continue;
+          var cs = getComputedStyle(el);
+          if (!/(auto|scroll)/.test(cs.overflowY) || el.scrollHeight <= el.clientHeight + 4) continue;
+          var r = el.getBoundingClientRect();
+          if (r.height < 120 || r.bottom < h - 8) continue;
+          el.__echoPadded = true;
+          el.style.setProperty('padding-bottom', (parseFloat(cs.paddingBottom) || 0) + p + 'px', 'important');
+        }
+      }
+      window.__echoSetDockSpace = function(px){ window.__echoPad = px; pad(); };
+      function soon(){ if (!busy) { busy = true; setTimeout(pad, 350); } }
+      new MutationObserver(soon).observe(document, {childList: true, subtree: true});
+      window.addEventListener('resize', soon);
+    })();
+    """
+}
+
+/// Forwards page messages without WebKit keeping the page controller alive.
+private final class WeakScriptHandler: NSObject, WKScriptMessageHandler {
+    weak var target: WKScriptMessageHandler?
+    init(_ target: WKScriptMessageHandler) { self.target = target }
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        target?.userContentController(controller, didReceive: message)
+    }
+}
+
 final class WebViewController: UIViewController {
+    /// Height of the floating dock area to keep clear at the bottom (0 = no dock on this page).
+    var floatingDockSpace: CGFloat = 0
+    /// Page scrolled: (dy, y). Used by the dock.
+    var onScroll: ((CGFloat, CGFloat) -> Void)?
+
     let webView: WKWebView
     private var homeURL: URL?
     private var pendingURL: URL?
@@ -57,6 +119,11 @@ final class WebViewController: UIViewController {
         fixedTitle = title
         super.init(nibName: nil, bundle: nil)
         commonInit()
+        webView.configuration.userContentController.add(WeakScriptHandler(self), name: "echoScroll")
+    }
+
+    deinit {
+        if !isPopup { webView.configuration.userContentController.removeScriptMessageHandler(forName: "echoScroll") }
     }
 
     /// A popup window the site opened (window.open / target=_blank). WebKit gives us the web view to use.
@@ -105,7 +172,7 @@ final class WebViewController: UIViewController {
         let guide = view.safeAreaLayoutGuide
         NSLayoutConstraint.activate([
             webView.topAnchor.constraint(equalTo: guide.topAnchor),
-            webView.bottomAnchor.constraint(equalTo: guide.bottomAnchor),
+            webView.bottomAnchor.constraint(equalTo: floatingDockSpace > 0 ? view.bottomAnchor : guide.bottomAnchor),
             webView.leadingAnchor.constraint(equalTo: guide.leadingAnchor),
             webView.trailingAnchor.constraint(equalTo: guide.trailingAnchor),
 
@@ -141,6 +208,12 @@ final class WebViewController: UIViewController {
                                                                 image: UIImage(systemName: "ellipsis.circle"),
                                                                 primaryAction: nil,
                                                                 menu: pageMenu())
+        }
+
+        if !isPopup && !Motion.reduced {
+            webView.alpha = 0
+            // never leave a blank screen if the site is slow
+            DispatchQueue.main.asyncAfter(deadline: .now() + 4) { [weak self] in self?.revealPage() }
         }
 
         if let url = pendingURL ?? homeURL, !isPopup {
@@ -209,6 +282,26 @@ final class WebViewController: UIViewController {
     }
 
     // MARK: Helpers
+
+    private var revealed = false
+    private func revealPage() {
+        guard !revealed, isViewLoaded else { return }
+        revealed = true
+        guard webView.alpha < 1 else { return }
+        Motion.rise(webView, by: 18)
+    }
+
+    override func viewSafeAreaInsetsDidChange() {
+        super.viewSafeAreaInsetsDidChange()
+        sendDockSpace()
+    }
+
+    /// Tells the page how much room to leave for the dock (dock + home-indicator area).
+    private func sendDockSpace() {
+        guard floatingDockSpace > 0, isViewLoaded else { return }
+        let px = Int(floatingDockSpace + view.safeAreaInsets.bottom)
+        webView.evaluateJavaScript("window.__echoSetDockSpace && window.__echoSetDockSpace(\(px))", completionHandler: nil)
+    }
 
     private func updateProgress(_ value: Double) {
         progressBar.setProgress(Float(value), animated: value > Double(progressBar.progress))
@@ -293,7 +386,11 @@ final class WebViewController: UIViewController {
         if !hasLoadedOnce || (ns.domain == NSURLErrorDomain && offline.contains(ns.code)) {
             offlineView.configure(isOffline: ns.domain == NSURLErrorDomain && offline.contains(ns.code),
                                   detail: ns.localizedDescription)
-            offlineView.isHidden = false
+            if offlineView.isHidden {
+                offlineView.isHidden = false
+                Motion.rise(offlineView)
+            }
+            revealPage()
         }
     }
 
@@ -358,6 +455,8 @@ extension WebViewController: WKNavigationDelegate {
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        revealPage()
+        sendDockSpace()
         hasLoadedOnce = true
         failedURL = nil
         offlineView.isHidden = true
@@ -490,5 +589,16 @@ extension WebViewController: QLPreviewControllerDataSource {
 
     func previewController(_ controller: QLPreviewController, previewItemAt index: Int) -> QLPreviewItem {
         (previewURL ?? FileManager.default.temporaryDirectory) as NSURL
+    }
+}
+
+// MARK: - Messages from the page
+
+extension WebViewController: WKScriptMessageHandler {
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard message.name == "echoScroll", let body = message.body as? [String: Any] else { return }
+        let dy = (body["dy"] as? NSNumber)?.doubleValue ?? 0
+        let y = (body["y"] as? NSNumber)?.doubleValue ?? 0
+        onScroll?(CGFloat(dy), CGFloat(y))
     }
 }

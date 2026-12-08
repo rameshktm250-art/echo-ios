@@ -15,7 +15,12 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         window.tintColor = Theme.accent
         window.overrideUserInterfaceStyle = Theme.prefersDark ? .dark : .light
         let splash = UIViewController()
-        splash.view.backgroundColor = Theme.prefersDark ? Theme.darkBackground : .white
+        splash.view.backgroundColor = Theme.darkBackground   // same as the iOS launch screen
+        let logo = UIImageView(image: UIImage(named: "LaunchLogo"))
+        logo.frame = CGRect(x: 0, y: 0, width: 120, height: 120)
+        logo.center = CGPoint(x: windowScene.coordinateSpace.bounds.midX, y: windowScene.coordinateSpace.bounds.midY)
+        logo.autoresizingMask = [.flexibleLeftMargin, .flexibleRightMargin, .flexibleTopMargin, .flexibleBottomMargin]
+        splash.view.addSubview(logo)
         window.rootViewController = splash
         window.makeKeyAndVisible()
         self.window = window
@@ -31,7 +36,16 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             guard let self else { return }
             let tabs = MainTabBarController()
             self.tabs = tabs
+            // splash: one echo from the logo, then the logo zooms away as ECHO appears
+            let cover = splash.view.snapshotView(afterScreenUpdates: false) ?? UIView()
             window.rootViewController = tabs
+            cover.frame = window.bounds
+            window.addSubview(cover)
+            Motion.echo(in: cover.layer, at: logo.center, color: .white, radius: 60, rings: 2)
+            Motion.spring(0.6, damping: 1, delay: 0.25) {
+                cover.alpha = 0
+                cover.transform = Motion.reduced ? .identity : CGAffineTransform(scaleX: 1.25, y: 1.25)
+            } completion: { _ in cover.removeFromSuperview() }
             self.lock.bringToFront()
             if let path = self.pendingPath {
                 tabs.open(path: path)

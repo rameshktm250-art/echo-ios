@@ -11,11 +11,12 @@ with no app update needed.
 
 | Feature | Details |
 |---|---|
-| Native tab bar | Home · My Work · CRM · HR · More. Each tab keeps its own place. Tap the current tab again to go back to that module's start page |
-| More tab | Databases, Member Directory, E-Sign, My Performance, Docs, Helpdesk, Events, Org Chart, plus app settings |
+| Floating dock | Meta-style glass icon dock (as in Gen3 Connect): Home · My Work · CRM · Databases · HR · All. A highlight glides between tabs, teal "echo" rings ripple out on tap, and it shrinks to 3 icons when you scroll down (scroll up or tap to open it). Tap the current tab again to go back to its start page. Hides while typing |
+| Launcher | The grid button (or long-press the dock) opens a floating card with every ECHO module (Workspace: Home, My Work, CRM, Databases, HR, Directory, E-Sign. Intranet: Feed, Performance, Docs, Helpdesk, Events, Org Chart) plus app settings |
+| Animations | Splash echo, pages slide between tabs and fade in on load, springy buttons, staggered launcher tiles, swipe-to-close launcher, animated lock and offline screens. All follow iOS Reduce Motion |
 | Stay signed in | Your ECHO session is kept in the iPhone Keychain, so you don't have to sign in every launch |
 | Sign-in | Email + password works. "Continue with Google" stays inside the app (and pop-up style sign-in is supported) |
-| Face ID / Touch ID lock | Optional (More → App). Hides ECHO in the app switcher and asks to unlock when you come back |
+| Face ID / Touch ID lock | Optional (launcher → App). Hides ECHO in the app switcher and asks to unlock when you come back |
 | Uploads | Attach files from Files, Photos, or take a photo / scan with the camera |
 | Downloads | Exports, attachments and PDFs open in a preview with Share, Save to Files and Print |
 | Meetings and external links | "Join Meeting" opens the Google Meet app (or Safari). Google Calendar, Drive etc. open in their apps. Email and phone links open Mail/Phone |
@@ -60,7 +61,7 @@ and you can have up to 3 sideloaded apps at once (RideLink counts as one).
 
 ## Changing things
 
-* Tabs, the More list, and which sites stay in-app: `EchoApp/AppConfig.swift`
+* Dock tabs, launcher modules, and which sites stay in-app: `EchoApp/AppConfig.swift`
 * App name, permissions text, quick actions: `Support/Info.plist`
 * Icon: replace `EchoApp/Assets.xcassets/AppIcon.appiconset/icon-1024.png` (1024×1024 PNG, no transparency),
   or re-run `python3 tools/make_icons.py .`
@@ -75,9 +76,11 @@ Support/Info.plist                   App settings & permission messages
 EchoApp/
   AppConfig.swift                    ECHO URL, tabs, More list, link rules, deep links
   AppDelegate.swift / SceneDelegate.swift
-  MainTabBarController.swift         Native tab bar
+  MainTabBarController.swift         Page container + dock
   WebViewController.swift            The ECHO page: navigation, downloads, pop-ups, alerts, theme
-  MoreViewController.swift           More tab + settings
+  FloatingDock.swift                 Floating Meta-style dock
+  LauncherViewController.swift       All-modules launcher + settings
+  Motion.swift                       Shared animations (echo rings, springs)
   CookieVault.swift                  Keeps you signed in (Keychain)
   AppLock.swift                      Face ID / Touch ID lock
   Views.swift                        Offline and lock screens

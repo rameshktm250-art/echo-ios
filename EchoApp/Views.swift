@@ -7,7 +7,7 @@ final class OfflineView: UIView {
     private let icon = UIImageView()
     private let titleLabel = UILabel()
     private let detailLabel = UILabel()
-    private let button = UIButton(type: .system)
+    private let button = PressableButton(type: .system)
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -90,7 +90,7 @@ final class LockOverlayView: UIView {
         config.imagePadding = 8
         config.baseBackgroundColor = Theme.accent
         config.cornerStyle = .capsule
-        let button = UIButton(configuration: config)
+        let button = PressableButton(configuration: config)
         button.addTarget(self, action: #selector(unlockTapped), for: .touchUpInside)
 
         let stack = UIStackView(arrangedSubviews: [logo, label, button])
@@ -108,6 +108,12 @@ final class LockOverlayView: UIView {
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+    /// Logo pops in, then the lock content rises (the app is already hidden behind the blur).
+    func animateIn() {
+        guard let content = (subviews.first as? UIVisualEffectView)?.contentView.subviews.first else { return }
+        Motion.rise(content, by: 20)
+    }
 
     @objc private func unlockTapped() {
         onUnlock?()
