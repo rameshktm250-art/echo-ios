@@ -1,0 +1,63 @@
+# Builds an UNSIGNED ECHO.ipa on a free GitHub-hosted Mac. No Apple Developer account, no Mac of your own.
+# Install it on your iPhone with Sideloadly + your free Apple ID (same as RideLink) — see README.md.
+name: iOS unsigned IPA
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write   # lets the job attach the .ipa to a GitHub Release
+
+jobs:
+  build:
+    # Same runner pool RideLink uses (the arm64 macos-latest pool was often out of capacity)
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate the Xcode project
+        run: xcodegen generate
+
+      - name: Compile for device without signing
+        run: |
+          set -o pipefail
+          xcodebuild -version
+          xcodebuild \
+            -project ECHO.xcodeproj \
+            -scheme ECHO \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            MARKETING_VERSION="1.0" CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            build
+
+      - name: Package .ipa
+        run: |
+          APP=$(find build/Build/Products -maxdepth 2 -name 'ECHO.app' -path '*Release-iphoneos*' | head -n1)
+          test -n "$APP" || { echo "ECHO.app not found"; find build/Build/Products -maxdepth 3; exit 1; }
+          rm -rf Payload && mkdir Payload
+          cp -R "$APP" Payload/ECHO.app
+          zip -qry ECHO-unsigned.ipa Payload
+          ls -lh ECHO-unsigned.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ECHO-unsigned-ipa
+          path: ECHO-unsigned.ipa
+          retention-days: 14
+
+      - name: Publish as a GitHub Release (easy download)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "ios-build-${{ github.run_number }}" ECHO-unsigned.ipa \
+            --title "ECHO iOS build ${{ github.run_number }} (unsigned)" \
+            --notes "Unsigned .ipa for ECHO (echo.srpitl.com). Install with Sideloadly using your Apple ID, then trust the profile in Settings → General → VPN & Device Management."

@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleDisplayName</key>
+	<string>ECHO</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(MARKETING_VERSION)</string>
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.srpitl.echo</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>echo</string>
+			</array>
+		</dict>
+	</array>
+
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+	</dict>
+
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>LaunchBackground</string>
+		<key>UIImageName</key>
+		<string>LaunchLogo</string>
+		<key>UIImageRespectsSafeAreaInsets</key>
+		<true/>
+	</dict>
+
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+
+	<key>UIApplicationShortcutItems</key>
+	<array>
+		<dict>
+			<key>UIApplicationShortcutItemType</key>
+			<string>com.srpitl.echo.mywork</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>My Work</string>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>checklist</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemType</key>
+			<string>com.srpitl.echo.crm</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>CRM</string>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>person.2</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemType</key>
+			<string>com.srpitl.echo.hr</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>HR</string>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>person.text.rectangle</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemType</key>
+			<string>com.srpitl.echo.directory</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>Member Directory</string>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>person.crop.rectangle</string>
+		</dict>
+	</array>
+
+	<key>NSCameraUsageDescription</key>
+	<string>ECHO uses the camera when you take a photo or scan a document to attach in ECHO.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>ECHO uses the microphone when you record audio or video in ECHO.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>ECHO lets you choose photos to upload as attachments.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>ECHO saves images you download to your photo library.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>ECHO uses your location only when a page asks for it, such as attendance check-in.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Use Face ID to unlock ECHO.</string>
+</dict>
+</plist>
